@@ -1,0 +1,8 @@
+// file cài đặt thư viện
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+python-jose[cryptography]
+passlib[bcrypt]
+python-dotenv
