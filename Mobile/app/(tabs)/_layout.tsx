@@ -1,34 +1,25 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
-
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+// file cấu hình tab navigation
+// định nghĩa các màn hình trong tab và các thuộc tính của chúng
+import { Tabs } from "expo-router";
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+    <Tabs screenOptions={{ tabBarActiveTintColor: "#cda2e2" }}>
       <Tabs.Screen
         name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
+        options={{ title: "Dashboard", tabBarIcon: () => null }}
       />
       <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
+        name="rooms"
+        options={{ title: "Phòng", tabBarIcon: () => null }}
+      />
+      <Tabs.Screen
+        name="sensors"
+        options={{ title: "Cảm biến", tabBarIcon: () => null }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{ title: "Cài đặt", tabBarIcon: () => null }}
       />
     </Tabs>
   );

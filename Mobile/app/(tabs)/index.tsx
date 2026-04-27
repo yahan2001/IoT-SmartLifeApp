@@ -1,98 +1,194 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  RefreshControl,
+  ActivityIndicator,
+} from "react-native";
+import { getDevices, toggleDevice, Device } from "@/services/deviceService";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const ROOM_LABELS: Record<string, string> = {
+  living_room: "Phòng khách",
+  bedroom: "Phòng ngủ",
+  kitchen: "Nhà bếp",
+  bathroom: "Phòng tắm",
+};
 
-export default function HomeScreen() {
+const TYPE_ICONS: Record<string, string> = {
+  light: "💡",
+  fan: "🌀",
+  door: "🚪",
+  sensor: "🌡️",
+};
+
+export default function Dashboard() {
+  const [devices, setDevices] = useState<Device[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchDevices = async () => {
+    try {
+      const data = await getDevices();
+      setDevices(data);
+    } catch (e) {
+      console.error("Lỗi lấy thiết bị:", e);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDevices();
+    const interval = setInterval(fetchDevices, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleToggle = async (device: Device) => {
+    try {
+      const updated = await toggleDevice(device.id, !device.status);
+      setDevices((prev) =>
+        prev.map((d) => (d.id === updated.id ? updated : d))
+      );
+    } catch (e) {
+      console.error("Lỗi bật/tắt thiết bị:", e);
+    }
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#4F46E5" />
+        <Text style={styles.loadingText}>Đang tải thiết bị...</Text>
+      </View>
+    );
+  }
+
+  const activeCount = devices.filter((d) => d.status).length;
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <ScrollView
+      style={styles.container}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={() => {
+          setRefreshing(true);
+          fetchDevices();
+        }} />
+      }
+    >
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.greeting}>Xin chào 👋</Text>
+        <Text style={styles.title}>Smart House</Text>
+        <View style={styles.statBox}>
+          <Text style={styles.statText}>
+            {activeCount}/{devices.length} thiết bị đang bật
+          </Text>
+        </View>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* Danh sách thiết bị */}
+      <Text style={styles.sectionTitle}>Thiết bị</Text>
+
+      {devices.length === 0 ? (
+        <View style={styles.empty}>
+          <Text style={styles.emptyText}>Chưa có thiết bị nào</Text>
+          <Text style={styles.emptySubText}>
+            Thêm thiết bị từ màn hình Cài đặt
+          </Text>
+        </View>
+      ) : (
+        <View style={styles.grid}>
+          {devices.map((device) => (
+            <TouchableOpacity
+              key={device.id}
+              style={[styles.card, device.status && styles.cardActive]}
+              onPress={() => handleToggle(device)}
+            >
+              <Text style={styles.icon}>
+                {TYPE_ICONS[device.type] ?? "📦"}
+              </Text>
+              <Text style={[styles.deviceName, device.status && styles.textActive]}>
+                {device.name}
+              </Text>
+              <Text style={styles.roomLabel}>
+                {ROOM_LABELS[device.room] ?? device.room}
+              </Text>
+              <View style={[styles.badge, device.status && styles.badgeActive]}>
+                <Text style={[styles.badgeText, device.status && styles.badgeTextActive]}>
+                  {device.status ? "Bật" : "Tắt"}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: { flex: 1, backgroundColor: "#F5F5F5" },
+  center: { flex: 1, justifyContent: "center", alignItems: "center" },
+  loadingText: { marginTop: 12, color: "#666", fontSize: 16 },
+  header: {
+    backgroundColor: "#4F46E5",
+    padding: 24,
+    paddingTop: 60,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  greeting: { color: "#C7D2FE", fontSize: 14 },
+  title: { color: "#fff", fontSize: 28, fontWeight: "bold", marginTop: 4 },
+  statBox: {
+    marginTop: 16,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    borderRadius: 12,
+    padding: 12,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  statText: { color: "#fff", fontSize: 14 },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    margin: 16,
+    color: "#1F2937",
   },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: 12,
+    gap: 12,
+  },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 16,
+    width: "47%",
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  cardActive: { backgroundColor: "#EEF2FF" },
+  icon: { fontSize: 32, marginBottom: 8 },
+  deviceName: { fontSize: 15, fontWeight: "600", color: "#1F2937" },
+  textActive: { color: "#4F46E5" },
+  roomLabel: { fontSize: 12, color: "#9CA3AF", marginTop: 2 },
+  badge: {
+    marginTop: 10,
+    backgroundColor: "#F3F4F6",
+    borderRadius: 20,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    alignSelf: "flex-start",
+  },
+  badgeActive: { backgroundColor: "#4F46E5" },
+  badgeText: { fontSize: 12, color: "#6B7280" },
+  badgeTextActive: { color: "#fff" },
+  empty: { alignItems: "center", marginTop: 60 },
+  emptyText: { fontSize: 16, color: "#6B7280", fontWeight: "600" },
+  emptySubText: { fontSize: 13, color: "#9CA3AF", marginTop: 6 },
 });

@@ -14,8 +14,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router( devices.router, prefix="/devices", tags=["Devices"])
-app.include_router( sensor.router, prefix="/sensors", tags=["Sensors"])
+app.include_router( devices.router, prefix="/api/devices", tags=["Devices"])
+app.include_router( sensor.router, prefix="/api/sensors", tags=["Sensors"])
 
 @app.get("/")
 def root():

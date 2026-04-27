@@ -4,13 +4,13 @@ from ..database import Base
 
 class Device(Base):
     __tablename__ = "devices"
-    id       = Column(Integer, primary_key=True, index=True)
-    name     = Column(String, nullable=False)       # "Đèn phòng khách"
-    type     = Column(String, nullable=False)       # "light" | "fan" | "door" | "sensor"
-    room     = Column(String, nullable=False)       # "living_room" | "bedroom"...
-    status   = Column(Boolean, default=False)       # bật/tắt
-    value    = Column(Float, default=0.0)           # độ sáng, tốc độ quạt...
-    gpio_pin = Column(Integer, nullable=True)       # chân GPIO trên ESP32
+    id         = Column(Integer, primary_key=True, index=True)
+    name       = Column(String(100), nullable=False)
+    type       = Column(String(50), nullable=False)
+    room       = Column(String(50), nullable=False)
+    status     = Column(Boolean, default=False)
+    value      = Column(Float, default=0.0)
+    gpio_pin   = Column(Integer, nullable=True)
     created_at = Column(DateTime, default=func.now())
 
 class SensorData(Base):
