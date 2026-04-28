@@ -1,7 +1,7 @@
-from app.routers import devices, sensor
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine, Base
+from app.routers import devices, sensor, rooms, voice  # gộp vào đây
 
 Base.metadata.create_all(bind=engine)
 
@@ -14,8 +14,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router( devices.router, prefix="/api/devices", tags=["Devices"])
-app.include_router( sensor.router, prefix="/api/sensors", tags=["Sensors"])
+app.include_router(devices.router, prefix="/api/devices", tags=["Devices"])
+app.include_router(sensor.router,  prefix="/api/sensors", tags=["Sensors"])
+app.include_router(rooms.router,   prefix="/api/rooms",   tags=["Rooms"])
+app.include_router(voice.router,   prefix="/api/voice",   tags=["Voice"])  # thêm đây
 
 @app.get("/")
 def root():
