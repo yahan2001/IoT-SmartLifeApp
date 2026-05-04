@@ -27,7 +27,7 @@ interface SensorReading {
 }
 
 // ─── Config ───────────────────────────────────────────────────────────────────
-const API_BASE = "http://192.168.3.219:8000/api"; // ← Đổi IP
+const API_BASE = "http://localhost:8000/api";// ← Đổi IP
 
 // Auto-refresh mỗi 10 giây (giả lập realtime thay WebSocket)
 const REFRESH_INTERVAL = 10_000;

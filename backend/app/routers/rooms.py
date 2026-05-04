@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String
 from app.database import Base
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
  
 router = APIRouter()
  

@@ -15,7 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // ─── Config ───────────────────────────────────────────────────────────────────
-const API_BASE = "http://192.168.3.219:8000/api";
+const API_BASE = "http://localhost:8000/api"; // ← Đổi IP cho đúng
 const DEFAULT_API = "http://192.168.1.100:8000";
 
 // ─── Types ────────────────────────────────────────────────────────────────────

@@ -17,7 +17,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 
 // ─── Config ───────────────────────────────────────────────────────────────────
-const API_BASE = "http://192.168.3.219:8000/api";
+const API_BASE = "http://localhost:8000/api";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface Device {

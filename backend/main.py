@@ -2,6 +2,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine, Base
 from app.routers import devices, sensor, rooms, voice  # gộp vào đây
+from dotenv import load_dotenv
+import os
+
+load_dotenv()  # Load biến môi trường từ .env
 
 Base.metadata.create_all(bind=engine)
 

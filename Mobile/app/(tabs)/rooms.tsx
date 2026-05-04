@@ -24,7 +24,7 @@ interface Room {
 }
 
 // ─── Config ───────────────────────────────────────────────────────────────────
-const API_BASE = "http://192.168.3.219:8000/api";// ← Đổi IP cho đúng
+const API_BASE = "http://localhost:8000/api";// ← Đổi IP cho đúng
 
 // Icon map cho từng loại phòng
 const ROOM_ICON_MAP: Record<string, keyof typeof Ionicons.glyphMap> = {

@@ -1,0 +1,12 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"name": "esp3esp2esp-SmartLife",
+			"path": "../../PlatformIO/Projects/esp3esp2esp-SmartLife"
+		}
+	],
+	"settings": {}
+}
